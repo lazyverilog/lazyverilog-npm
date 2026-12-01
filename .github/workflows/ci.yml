@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # LazyVerilog's release workflow can run this after each release.
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+      # Downloads the latest LazyVerilog release, as users' installs do, and runs it on the oldest supported Node.
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 20
+      - name: Smoke test the launcher
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node dist/cli.js --version | grep -q '^lazyverilog-lsp '

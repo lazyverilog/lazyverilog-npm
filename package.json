@@ -1,0 +1,46 @@
+{
+  "name": "lazyverilog-lsp",
+  "version": "0.1.0",
+  "description": "Runs the latest LazyVerilog SystemVerilog language server, downloading and verifying it on first use",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "lazyverilog-lsp": "dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/install.d.ts",
+      "default": "./dist/install.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "esbuild src/cli.ts src/install.ts --bundle --platform=node --format=esm --target=node20 --outdir=dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "prepare": "npm run build",
+    "prepublishOnly": "npm run typecheck"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lazyverilog/lazyverilog-npm.git"
+  },
+  "homepage": "https://github.com/lazyverilog/lazyverilog-npm#readme",
+  "keywords": [
+    "lsp",
+    "systemverilog",
+    "verilog",
+    "language-server",
+    "rtl"
+  ]
+}
